@@ -160,7 +160,7 @@ scan() {
     if [[ -z "$ch" ]]; then
       echo "Detecting channel and ESSID for $2 (15s)..."
       sudo rm -f /data/local/tmp/scan-detect-01.csv
-      sudo timeout 15 airodump-ng -w /data/local/tmp/scan-detect --output-format csv mon0 >/dev/null 2>&1
+      sudo timeout 15 airodump-ng -w /data/local/tmp/scan-detect --output-format csv mon0
       local det=$(sudo awk -F, -v b="$2" 'toupper($1) == toupper(b) {c=$4; gsub(/ /,"",c); e=$14; gsub(/^ +| +$/,"",e); print c "|" e; exit}' /data/local/tmp/scan-detect-01.csv 2>/dev/null)
       sudo rm -f /data/local/tmp/scan-detect-01.csv
       ch="${det%%|*}"

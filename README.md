@@ -200,6 +200,14 @@ sh /data/local/tmp/mt76-mon.sh
 airodump-ng mon0
 ```
 
+**One-word shortcut:** add this alias to your Termux `~/.zshrc`
+(or `~/.bashrc`), run `source ~/.zshrc` once, and from then on just
+type `scan`:
+
+```sh
+alias scan='sudo sh /data/local/tmp/mt76-mon.sh; sudo airodump-ng mon0'
+```
+
 ---
 
 ## 📱 Termux

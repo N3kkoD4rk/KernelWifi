@@ -126,6 +126,15 @@ sudo aireplay-ng --deauth 10 -a <AP-MAC> -c <client-MAC> mon0
 aircrack-ng -w wordlist.txt capture-01.cap
 ```
 
+**Shortcut:** tired of typing the long line? Add this alias to your
+`~/.zshrc` (or `~/.bashrc`), run `source ~/.zshrc` once, and from then
+on a single word does the whole flow — create `mon0` if needed and
+start scanning:
+
+```sh
+alias scan='sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh; sudo airodump-ng mon0'
+```
+
 Captures written by the helper scripts land wherever you point `-w`;
 keep them on shared storage (`/sdcard/Download/…`) if you want to pull them
 off the phone easily.

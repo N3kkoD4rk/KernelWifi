@@ -151,7 +151,7 @@ if ! grep -q 'mt76-android scan function' "$RC"; then
 scan() {
   # A new scan always wins: stop any scan/capture still running in
   # the background first, so two airodumps never fight over mon0.
-  sudo pkill -9 -x airodump-ng 2>/dev/null
+  sudo pkill -9 -x airodump-ng
   sleep 1
   if [[ "$1" == "-d" ]]; then
     if [[ -z "$2" ]]; then

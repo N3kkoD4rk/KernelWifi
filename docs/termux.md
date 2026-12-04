@@ -86,6 +86,20 @@ enumerates it on the OTG port (`wlan0` is the phone's internal Wi-Fi).
 If `wlan1` is missing even as root, the phone has not seen the adapter
 at all: check the OTG cable/adapter first, then the module's boot log.
 
+> [!CAUTION]
+> **Never run `airmon-ng` against the phone's internal Wi-Fi.** On
+> Samsung devices the internal radio runs on the vendor "wonder" /
+> qca_cld3 stack, which `airmon-ng` cannot drive. It will warn
+> `Your kernel supports rfkill but you don't have rfkill installed` and
+> then ask:
+>
+> `Found wonder with no interfaces assigned, would you like to assign one to it? [y/n]`
+>
+> **Always answer `n`.** Installing `rfkill` does not fix anything, and
+> letting airmon-ng push on the vendor driver can **panic the kernel and
+> reboot the phone** (reproduced on the reference device). Monitor mode
+> is only for the USB adapter, through the module's helper below.
+
 ## 5. Daily use
 
 ```sh
@@ -118,5 +132,6 @@ off the phone easily.
 | Works normally, missing under `sudo` | Root shell lacks Termux PATH | Trap #2 above |
 | Build dies silently in autogen/configure | `TMPDIR` points somewhere unwritable | `TMPDIR="$PREFIX/tmp"` (step 1) |
 | airodump runs but lists nothing | Internal Wi-Fi (no monitor mode) or wrong interface | Use the adapter's `mon0` |
+| airmon-ng asks about rfkill / assigning "wonder", phone reboots | airmon-ng fighting the vendor Wi-Fi driver | Answer `n` — continuing can kernel-panic the phone (see the caution above) |
 | `ifconfig` lists only 2–3 interfaces, `ip link` says Permission denied | Android hides network state from unprivileged processes | Run it with `sudo` (Trap #3) |
 | No `wlan1` after plugging the adapter | Module not loaded / firmware failed | Check `/data/adb/mt76-android-boot.log` and `dmesg | grep mt76` |

@@ -67,7 +67,26 @@ or pass it explicitly:
 su -c 'export PATH=/data/data/com.termux/files/usr/bin:/data/data/com.termux/files/usr/sbin:$PATH; airodump-ng mon0'
 ```
 
-## 4. Daily use
+## 4. Trap #3: `ifconfig` looks incomplete without root
+
+Android hides most network state from unprivileged app processes. In
+Termux, a plain `ifconfig` prints `Warning: cannot open /proc/net/dev
+(Permission denied). Limited output.` and lists only a couple of
+interfaces, and `ip link` fails outright with `Cannot bind netlink
+socket: Permission denied`. That is a permission limit, **not** a missing
+adapter.
+
+Run the same command as root (`sudo ifconfig`) and the full list
+appears — every interface the system has:
+
+![`sudo ifconfig` in Termux showing the full interface list](images/termux-ifconfig.jpg)
+
+The USB adapter joins that list as **`wlan1`** as soon as the system
+enumerates it on the OTG port (`wlan0` is the phone's internal Wi-Fi).
+If `wlan1` is missing even as root, the phone has not seen the adapter
+at all: check the OTG cable/adapter first, then the module's boot log.
+
+## 5. Daily use
 
 ```sh
 # Plug the adapter in via OTG, then create the monitor interface
@@ -99,4 +118,5 @@ off the phone easily.
 | Works normally, missing under `sudo` | Root shell lacks Termux PATH | Trap #2 above |
 | Build dies silently in autogen/configure | `TMPDIR` points somewhere unwritable | `TMPDIR="$PREFIX/tmp"` (step 1) |
 | airodump runs but lists nothing | Internal Wi-Fi (no monitor mode) or wrong interface | Use the adapter's `mon0` |
+| `ifconfig` lists only 2–3 interfaces, `ip link` says Permission denied | Android hides network state from unprivileged processes | Run it with `sudo` (Trap #3) |
 | No `wlan1` after plugging the adapter | Module not loaded / firmware failed | Check `/data/adb/mt76-android-boot.log` and `dmesg | grep mt76` |

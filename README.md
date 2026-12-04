@@ -100,8 +100,10 @@ the module's helper finds it by phy either way. A virtual monitor
 interface (`mon0`) is created on demand — the managed interface stays
 alive.
 
-**Requirements:** root with **KernelSU**, an MT7612U USB adapter, and a
-USB-C OTG cable.
+**Requirements:** root with **KernelSU** — a **temporary, per-boot root
+is enough**: the reference device (Galaxy S25 Ultra) runs exactly that,
+and the module, the drivers and monitor mode all work the same. Plus an
+MT7612U USB adapter and a USB-C OTG cable.
 
 ---
 
@@ -112,6 +114,10 @@ The module in this repo ships with drivers built for:
 | Device | Firmware build | Kernel |
 |---|---|---|
 | Samsung Galaxy S25 Ultra (**SM-S938B**) | **S938BXXUDDZJB** (Android 17) | 6.6.127-android15-8 |
+
+> The reference device is rooted with a **temporary KernelSU root**
+> (started per boot) — nothing in this project requires a permanent
+> root install.
 
 **Check yours first** — the drivers load only if your vermagic is identical
 (see `module/ko/BUILD-INFO.txt`). On the phone, in a root shell:

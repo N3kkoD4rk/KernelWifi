@@ -4,9 +4,10 @@
 > [03 · Build your own drivers](03-build-drivers.md) →
 > [04 · Termux](04-termux.md) → [05 · Troubleshooting](05-troubleshooting.md)
 
-**Requirements:** a rooted phone with **KernelSU**, an MT7612U USB
-adapter, and a USB-C OTG adapter/cable. Your kernel must match the
-drivers you are about to flash — check
+**Requirements:** a rooted phone with **KernelSU** (a temporary,
+per-boot root is fine — the reference device uses exactly that), an
+MT7612U USB adapter, and a USB-C OTG adapter/cable. Your kernel must
+match the drivers you are about to flash — check
 [01 · Compatibility](01-compatibility.md) first.
 
 ## 1. Get the module zip

@@ -144,22 +144,18 @@ copy them from there by hand. The identical toolset also ships as a
 flashable KernelSU module ([`module-termux-tools/`](../module-termux-tools/))
 that deploys the same files at boot. From then on:
 
-```sh
-scan                        # create mon0 if needed, table scan of
-                            # everything (raw airodump UI: `scan -r`)
-scan -d <BSSID>             # targeted capture: silently auto-detects
-                            # the channel and the ESSID, locks onto
-                            # the channel, saves <ESSID>-01.cap in the
-                            # current directory (pcap only)
-scan -d <BSSID> <channel>   # same, with the channel given (skips the
-                            # detection; file is capture-01.cap)
-deauth -d <BSSID>           # 20-packet deauth burst against all
-                            # clients of the AP. If a `scan -d` capture
-                            # of the same BSSID is already running, the
-                            # burst fires ALONGSIDE it - the capture
-                            # is never killed (guide 05 explains why)
-deauth -d <BSSID> -c <MAC>  # same, against a single client
-```
+- `scan` — create mon0 if needed, then a table scan of everything
+  (the raw airodump UI is `scan -r`).
+- `scan -d <BSSID>` — targeted capture: silently auto-detects the
+  channel and the ESSID, locks onto the channel, saves
+  `<ESSID>-01.cap` in the current directory (pcap only).
+- `scan -d <BSSID> <channel>` — same, with the channel given (skips
+  the detection; file is `capture-01.cap`).
+- `deauth -d <BSSID>` — 20-packet deauth burst against all clients
+  of the AP. If a `scan -d` capture of the same BSSID is already
+  running, the burst fires ALONGSIDE it — the capture is never
+  killed (guide 05 explains why).
+- `deauth -d <BSSID> -c <MAC>` — same, against a single client.
 
 Captures written by the helper scripts land wherever you point `-w`;
 keep them on shared storage (`/sdcard/Download/…`) if you want to pull them

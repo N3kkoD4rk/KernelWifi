@@ -1,0 +1,17 @@
+Prebuilt mt76 driver set
+========================
+
+Device        : Samsung Galaxy S25 Ultra (SM-S938B)
+Firmware build: S938BXXUDDZJB (Android 17 / One UI 9.0)
+Kernel        : 6.6.127-android15-8
+vermagic      : 6.6.127-android15-8-p87b1ce1-abogkiS938BXXUDDZJB-4k SMP preempt mod_unload modversions aarch64
+Built         : 2026-12-03
+
+These .ko files load ONLY on a kernel with that exact vermagic.
+Check yours before packaging:  modinfo any-stock-module.ko | grep vermagic
+
+Contents (load in this order):
+  mt76.ko, mt76-usb.ko, mt76x02-lib.ko, mt76x02-usb.ko, mt76x2-common.ko, mt76x2u.ko
+
+Package with:
+  ./scripts/package-module.sh --ko prebuilt/SM-S938B_S938BXXUDDZJB/ko --out mt76-android.zip

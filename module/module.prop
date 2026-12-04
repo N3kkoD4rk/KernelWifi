@@ -1,0 +1,6 @@
+id=mt76-android
+name=MT76 USB Wi-Fi Drivers
+version=1.0
+versionCode=1
+author=Ryuk
+description=Loads the Linux mt76 driver stack for MediaTek MT7612U USB Wi-Fi adapters (e.g. Alfa AWUS036ACM) on the stock kernel: stages the chip firmware at boot and insmods the drivers in dependency order. Enables monitor mode, packet capture/injection and full aircrack-ng support. The bundled .ko files are kernel-build specific and must match your kernel's vermagic.

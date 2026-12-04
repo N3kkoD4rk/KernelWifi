@@ -1,0 +1,102 @@
+# Termux: aircrack-ng and day-to-day use
+
+Once the mt76-android module is installed, everything is usable from
+**Termux**: the wireless interfaces are system-wide, and Termux just needs
+the aircrack-ng suite and root access (`sudo`/`su` via KernelSU or Magisk).
+
+- Installing the suite works on any Termux.
+- **Capturing** needs the USB adapter in monitor mode — a phone's *internal*
+  Wi-Fi does not support monitor mode with stock drivers. Offline cracking
+  of an existing capture needs no adapter at all.
+
+## 1. Install aircrack-ng (compiled from source)
+
+Termux no longer ships aircrack-ng in any repository, so it is built from
+the official source (1.7):
+
+```sh
+export TMPDIR="$PREFIX/tmp"        # autotools/m4 need a writable TMPDIR
+mkdir -p "$TMPDIR"
+apt-get update
+apt-get install -y clang make autoconf automake libtool pkg-config perl m4 \
+  libpcap openssl libnl sqlite pcre2 zlib libbsd </dev/null
+
+mkdir -p ~/build-aircrack && cd ~/build-aircrack
+curl -sL -o aircrack-ng-1.7.tar.gz https://download.aircrack-ng.org/aircrack-ng-1.7.tar.gz
+# If that download is corrupt (tar tzf fails), use the identical GitHub release:
+# curl -sL -o aircrack-ng-1.7.tar.gz https://github.com/aircrack-ng/aircrack-ng/releases/download/1.7/aircrack-ng-1.7.tar.gz
+tar xzf aircrack-ng-1.7.tar.gz && cd aircrack-ng-1.7
+[ -x ./configure ] || ./autogen.sh
+./configure --prefix="$PREFIX"     # required: /usr/local is not writable in Termux
+make -j"$(nproc)"
+make install
+aircrack-ng                        # should print the "Aircrack-ng 1.7" banner
+```
+
+## 2. Trap #1: `airodump-ng` "not found" after installing
+
+The suite splits its binaries:
+
+| Directory | Tools |
+|---|---|
+| `$PREFIX/bin` | aircrack-ng, airdecap-ng, airdecloak-ng, airolib-ng |
+| `$PREFIX/sbin` | **airodump-ng, aireplay-ng, airmon-ng**, airbase-ng, … |
+
+`$PREFIX/sbin` is **not** on Termux's default PATH, so the capture tools
+look missing. Fix it in `~/.zshrc` (or `~/.bashrc`):
+
+```sh
+export PATH="$PREFIX/bin:$PREFIX/sbin:$PATH"
+```
+
+Restart the session and check: `command -v airodump-ng` must resolve.
+
+## 3. Trap #2: it works, but not under `sudo`
+
+The root shell is Android's `/system/bin/sh`, which knows nothing about
+Termux paths. Your sudo launcher must export the full Termux PATH into the
+root shell, e.g.:
+
+```sh
+export PATH="$PREFIX/bin:$PREFIX/sbin:/system/bin:/system/xbin"
+```
+
+or pass it explicitly:
+
+```sh
+su -c 'export PATH=/data/data/com.termux/files/usr/bin:/data/data/com.termux/files/usr/sbin:$PATH; airodump-ng mon0'
+```
+
+## 4. Daily use
+
+```sh
+# Plug the adapter in via OTG, then create the monitor interface
+# (the module's helper resolves the phy automatically):
+sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh
+
+# Scan everything:
+sudo airodump-ng mon0
+
+# Targeted capture (handshake):
+sudo airodump-ng -c <channel> --bssid <AP-MAC> -w capture mon0
+
+# Deauth (your own network / authorized tests only):
+sudo aireplay-ng --deauth 10 -a <AP-MAC> -c <client-MAC> mon0
+
+# Crack a captured handshake, no root or adapter needed:
+aircrack-ng -w wordlist.txt capture-01.cap
+```
+
+Captures written by the helper scripts land wherever you point `-w`;
+keep them on shared storage (`/sdcard/Download/…`) if you want to pull them
+off the phone easily.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `airodump-ng: inaccessible or not found` | Binary lives in `$PREFIX/sbin`, off PATH | Trap #1 above |
+| Works normally, missing under `sudo` | Root shell lacks Termux PATH | Trap #2 above |
+| Build dies silently in autogen/configure | `TMPDIR` points somewhere unwritable | `TMPDIR="$PREFIX/tmp"` (step 1) |
+| airodump runs but lists nothing | Internal Wi-Fi (no monitor mode) or wrong interface | Use the adapter's `mon0` |
+| No `wlan1` after plugging the adapter | Module not loaded / firmware failed | Check `/data/adb/mt76-android-boot.log` and `dmesg | grep mt76` |

@@ -33,6 +33,7 @@ Work from the symptom. Every entry here was reproduced on a real device.
 | `airodump-ng: inaccessible or not found` | The binary lives in `$PREFIX/sbin`, which is not on Termux's default PATH | [Guide 04, Trap #1](04-termux.md) |
 | Tools work normally but not under `sudo` | The root shell does not inherit Termux's PATH | [Guide 04, Trap #2](04-termux.md) |
 | airodump runs but lists nothing | Internal Wi-Fi (no monitor mode) or wrong interface | Use the adapter's `mon0` |
+| `tmux` refuses to start **inside the Termux app**: `CANNOT LINK EXECUTABLE … library "libutf8proc.so.3" not found` — yet the file exists, and the same binary runs fine as root and from SSH shells | Seen on the reference device after a routine package upgrade; only the app's own interactive shell fails. **Status: under investigation** | Workaround: run/drive tmux from an SSH session into Termux (server + `capture-pane` work normally), or work without tmux — nothing in this project depends on it |
 
 > [!CAUTION]
 > **airmon-ng vs. the internal Wi-Fi:** `airmon-ng` cannot drive the

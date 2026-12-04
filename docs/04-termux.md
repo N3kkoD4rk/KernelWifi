@@ -130,6 +130,21 @@ Captures written by the helper scripts land wherever you point `-w`;
 keep them on shared storage (`/sdcard/Download/…`) if you want to pull them
 off the phone easily.
 
+## 6. What working output looks like
+
+Real terminal output from the reference device (MACs and network names
+partially blurred for privacy). The adapter shows two interfaces on the
+same phy — `wlan1` (managed) and `mon0` (monitor) — and `ifconfig mon0`
+proves the monitor interface is live: driver `mt76x2u`, `UP … PROMISC`,
+thousands of RX packets already received:
+
+![iw dev and ifconfig mon0 on the reference device](images/proof-adapter-monitor.png)
+
+And `airodump-ng mon0` hearing the neighbourhood — 15 networks,
+WPA2/WPA3/OPN, with associated clients in the lower half:
+
+![airodump-ng scanning on mon0](images/proof-scan.png)
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |

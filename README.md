@@ -42,6 +42,7 @@ bundles `iw` + the **aircrack-ng** suite.
 - [How it works](#-how-it-works)
 - [Path A — your kernel matches: just install](#-path-a--your-kernel-matches-just-install)
 - [Path B — any other kernel: build your drivers](#-path-b--any-other-kernel-build-your-drivers)
+- [Proof it works](#-proof-it-works)
 - [Connecting the adapter & capturing](#-connecting-the-adapter--capturing)
 - [Termux](#-termux)
 - [Troubleshooting](#-troubleshooting)
@@ -168,6 +169,20 @@ build, picking the right compiler, generating `Module.symvers`, the
 vermagic acid test: **[docs/03-build-drivers.md](docs/03-build-drivers.md)**.
 
 ---
+
+## ✅ Proof it works
+
+Real `airodump-ng` output on `mon0`, captured on the reference device
+(Galaxy S25 Ultra, temporary KernelSU root, Alfa AWUS036ACM). BSSIDs and
+network names are partially blurred for privacy — everything else is
+exactly what the terminal showed: 15 networks heard, WPA2/WPA3/OPN,
+clients associated.
+
+![airodump-ng scanning on mon0](docs/images/proof-scan.png)
+
+More captures — the adapter's interfaces and the monitor interface
+already receiving packets — are in
+[guide 04](docs/04-termux.md#6-what-working-output-looks-like).
 
 ## 📡 Connecting the adapter & capturing
 

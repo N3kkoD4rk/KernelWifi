@@ -1,4 +1,8 @@
-# Building the drivers for your kernel — the full manual method
+# 03 · Build your own drivers — the full manual method
+
+> **Guides:** [01 · Compatibility](01-compatibility.md) →
+> [02 · Install](02-install.md) → **03 · Build your own drivers** →
+> [04 · Termux](04-termux.md) → [05 · Troubleshooting](05-troubleshooting.md)
 
 `scripts/build-mt76.sh` automates exactly these steps. Doing it by hand once
 is the best way to understand what can go wrong; both routes are equivalent.
@@ -165,3 +169,6 @@ airodump-ng mon0                        # live networks = success
 Only the `.ko` set is rebuilt per kernel. The module template, the firmware,
 the packaging script and all tooling in this repo are kernel-independent —
 when a phone update changes the kernel, redo steps 0–6 and repackage.
+
+---
+Built your drivers? Package and flash them with [02 · Install](02-install.md).

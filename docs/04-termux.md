@@ -1,4 +1,8 @@
-# Termux: aircrack-ng and day-to-day use
+# 04 · Termux: aircrack-ng and day-to-day use
+
+> **Guides:** [01 · Compatibility](01-compatibility.md) →
+> [02 · Install](02-install.md) → [03 · Build your own drivers](03-build-drivers.md) →
+> **04 · Termux** → [05 · Troubleshooting](05-troubleshooting.md)
 
 Once the mt76-android module is installed, everything is usable from
 **Termux**: the wireless interfaces are system-wide, and Termux just needs
@@ -135,3 +139,6 @@ off the phone easily.
 | airmon-ng asks about rfkill / assigning "wonder", phone reboots | airmon-ng fighting the vendor Wi-Fi driver | Answer `n` — continuing can kernel-panic the phone (see the caution above) |
 | `ifconfig` lists only 2–3 interfaces, `ip link` says Permission denied | Android hides network state from unprivileged processes | Run it with `sudo` (Trap #3) |
 | No `wlan1` after plugging the adapter | Module not loaded / firmware failed | Check `/data/adb/mt76-android-boot.log` and `dmesg | grep mt76` |
+
+---
+Something not working? [05 · Troubleshooting](05-troubleshooting.md) collects every symptom by cause.

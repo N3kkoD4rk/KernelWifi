@@ -26,6 +26,7 @@ bundles `iw` + the **aircrack-ng** suite.
 
 ## 📑 Contents
 
+- [Guides — the guided path](#-guides--the-guided-path)
 - [How it works](#-how-it-works)
 - [Path A — your kernel matches: just install](#-path-a--your-kernel-matches-just-install)
 - [Path B — any other kernel: build your drivers](#-path-b--any-other-kernel-build-your-drivers)
@@ -35,6 +36,26 @@ bundles `iw` + the **aircrack-ng** suite.
 - [Repository layout](#-repository-layout)
 - [Porting to other chipsets](#-porting-to-other-chipsets)
 - [License](#-license)
+
+---
+
+## 📚 Guides — the guided path
+
+New here? Follow the guides **in order**; each one ends where the next
+begins.
+
+1. **[Compatibility](docs/01-compatibility.md)** — check in 2 minutes
+   whether the ready-made drivers can load on your phone at all, and
+   which path is yours.
+2. **[Install](docs/02-install.md)** — flash the module, reboot, plug
+   the adapter in, create `mon0`, first capture.
+3. **[Build your own drivers](docs/03-build-drivers.md)** — your kernel
+   does not match? Compile the same drivers against it, step by step.
+4. **[Termux](docs/04-termux.md)** — aircrack-ng in Termux, the PATH
+   traps, and day-to-day capturing.
+5. **[Troubleshooting](docs/05-troubleshooting.md)** — every symptom we
+   have reproduced, by real cause: OTG that never enumerates, the
+   `wlan0`-instead-of-`wlan1` case, the airmon-ng kernel-panic trap…
 
 ---
 
@@ -61,9 +82,11 @@ Three pieces have to line up:
    The USB driver binds automatically whenever the adapter is plugged in,
    before or after boot.
 
-Once loaded, the adapter appears as a normal wireless interface (usually
-`wlan1`), and a virtual monitor interface (`mon0`) is created on demand —
-the managed interface stays alive.
+Once loaded, the adapter appears as a normal wireless interface — usually
+`wlan1`, or `wlan0` if the internal Wi-Fi is off and the name is free;
+the module's helper finds it by phy either way. A virtual monitor
+interface (`mon0`) is created on demand — the managed interface stays
+alive.
 
 **Requirements:** root with **KernelSU**, an MT7612U USB adapter, and a
 USB-C OTG cable.
@@ -124,7 +147,7 @@ EXPECTED_VERMAGIC="<vermagic printed by device-info>" \
 
 📖 **Full step-by-step** — where to download the kernel source for your
 build, picking the right compiler, generating `Module.symvers`, the
-vermagic acid test: **[docs/manual-build.md](docs/manual-build.md)**.
+vermagic acid test: **[docs/03-build-drivers.md](docs/03-build-drivers.md)**.
 
 ---
 
@@ -133,9 +156,11 @@ vermagic acid test: **[docs/manual-build.md](docs/manual-build.md)**.
 ```sh
 # Plug the adapter in via OTG (before or after boot — both work).
 dmesg | grep -i mt76                 # firmware load + interface registering
-ls /sys/class/net/                   # adapter shows up as wlan1
+ls /sys/class/net/                   # adapter shows up (wlan1 — or wlan0
+                                     # if the internal Wi-Fi is off)
 
-# Create the monitor interface (helper installed by the module):
+# Create the monitor interface (helper installed by the module —
+# it resolves the adapter's phy for you):
 sh /data/local/tmp/mt76-mon.sh
 
 # Capture:
@@ -150,8 +175,8 @@ Everything works from **Termux** with `sudo` — the interfaces are
 system-wide. Termux no longer ships aircrack-ng, so the suite is compiled
 once from source; the module also bundles a ready copy (`bin/`).
 
-📖 **[docs/termux.md](docs/termux.md)** — installing aircrack-ng in Termux,
-the two PATH traps that make `airodump-ng` "disappear", and day-to-day
+📖 **[docs/04-termux.md](docs/04-termux.md)** — installing aircrack-ng in Termux,
+the PATH traps that make `airodump-ng` "disappear", and day-to-day
 usage:
 
 ```sh
@@ -173,6 +198,10 @@ aircrack-ng -w wordlist.txt capture.cap                    # offline crack
 | Worked until a phone update, then stopped | The update changed the kernel | Expected: rebuild only the `.ko` set (Path B) — everything else is reused |
 | `airodump-ng` sees no networks | Phone's internal Wi-Fi (no monitor mode on stock drivers) or wrong interface | Capture on the adapter's `mon0` |
 
+📖 The full symptom-by-symptom list — OTG enumeration, the
+`wlan0`-instead-of-`wlan1` case, the airmon-ng trap — lives in
+[docs/05-troubleshooting.md](docs/05-troubleshooting.md).
+
 ---
 
 ## 🗂 Repository layout
@@ -183,7 +212,8 @@ module/            The complete KernelSU module (no web UI — terminal-first):
                    firmware/ · bin/ (iw + aircrack-ng) · alpine/ (musl userland
                    the bundled tools run on) · tools/ (mt76-iw, mt76-mon.sh)
 scripts/           build-mt76.sh · package-module.sh · device-info.sh
-docs/              manual-build.md (full build method) · termux.md (Termux guide)
+docs/              The guided path: 01-compatibility · 02-install ·
+                   03-build-drivers · 04-termux · 05-troubleshooting
 ```
 
 ## 🔌 Porting to other chipsets

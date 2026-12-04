@@ -13,7 +13,7 @@
 #   OUT_DIR           Where the .ko files are collected (default: ./out)
 #   JOBS              Parallel jobs (default: nproc)
 #
-# The full method is documented in docs/manual-build.md. Read it once before
+# The full method is documented in docs/03-build-drivers.md. Read it once before
 # running this: a vermagic/CRC mismatch means source, config or compiler do
 # not match the phone, and no script flag can fix that.
 set -euo pipefail

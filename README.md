@@ -1,20 +1,21 @@
 <div align="center">
 
-# mt76-android
+# Android USB Wi-Fi Monitor
 
-**Mainline Linux mt76 USB Wi-Fi drivers for rooted Android — monitor mode,
-packet capture/injection and aircrack-ng on the stock kernel.**
+**USB Wi-Fi monitor mode for rooted Android — sniffing, packet capture and
+injection, plus aircrack-ng, on the stock kernel.**
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20KernelSU-green)
-![Chipset](https://img.shields.io/badge/chipset-MediaTek%20MT7612U-orange)
 ![Kernel](https://img.shields.io/badge/reference%20build-6.6.127--android15--8-lightgrey)
 
 </div>
 
-Turn a USB Wi-Fi adapter based on the MediaTek **MT7612U** chipset
-(reference adapter: **Alfa AWUS036ACM**) into a full monitor-mode capture
-device on a rooted Android phone — **no custom kernel, no ROM change**.
+Turn a USB Wi-Fi adapter into a full monitor-mode capture device on a
+rooted Android phone — **no custom kernel, no ROM change**. Currently
+supported: adapters on the MediaTek **MT7612U** chipset (reference adapter:
+**Alfa AWUS036ACM**), with more chipsets planned — the packaging method is
+chipset-agnostic.
 
 The drivers are the mainline Linux **mt76** stack, compiled as external
 kernel modules (`.ko`) matched exactly to the phone's stock kernel, and
@@ -85,7 +86,7 @@ sh scripts/device-info.sh        # prints kernel, compiler and vermagic
 ```
 
 If it matches, either grab the ready-made zip from the
-[**Releases**](https://github.com/N3kkoD4rk/mt76-android/releases) page, or
+[**Releases**](https://github.com/N3kkoD4rk/android-usb-wifi-monitor/releases) page, or
 package it yourself:
 
 ```sh

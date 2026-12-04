@@ -14,7 +14,7 @@ the aircrack-ng suite and root access (`sudo`/`su` via KernelSU or Magisk).
   of an existing capture needs no adapter at all.
 
 > **In a hurry?** [`scripts/setup-termux.sh`](../scripts/setup-termux.sh)
-> automates sections 1–2 below plus the `scan` alias from section 5:
+> automates sections 1–2 below plus the `scan` function from section 5:
 > preflight checks, dependencies, the source build, and the PATH fix.
 > **Review it before running** — its header carries a compatibility
 > checklist (architecture, root, Termux build, storage). It asks for
@@ -133,13 +133,19 @@ sudo aireplay-ng --deauth 10 -a <AP-MAC> -c <client-MAC> mon0
 aircrack-ng -w wordlist.txt capture-01.cap
 ```
 
-**Shortcut:** tired of typing the long line? Add this alias to your
-`~/.zshrc` (or `~/.bashrc`), run `source ~/.zshrc` once, and from then
-on a single word does the whole flow — create `mon0` if needed and
-start scanning:
+**Shortcut:** tired of typing the long lines? The setup script
+([`scripts/setup-termux.sh`](../scripts/setup-termux.sh)) installs a
+`scan` shell function into your `~/.zshrc` (or `~/.bashrc`) — or copy
+it from there by hand. From then on:
 
 ```sh
-alias scan='sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh; sudo airodump-ng mon0'
+scan                        # create mon0 if needed, scan everything
+scan -d <BSSID>             # targeted capture: auto-detects the channel
+                            # and the ESSID (15 s listen), locks onto the
+                            # channel, saves <ESSID>-01.cap in the current
+                            # directory (pcap only)
+scan -d <BSSID> <channel>   # same, with the channel given (skips the
+                            # detection listen; file is capture-01.cap)
 ```
 
 Captures written by the helper scripts land wherever you point `-w`;

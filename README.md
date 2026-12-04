@@ -205,12 +205,13 @@ sh /data/local/tmp/mt76-mon.sh
 airodump-ng mon0
 ```
 
-**One-word shortcut:** add this alias to your Termux `~/.zshrc`
-(or `~/.bashrc`), run `source ~/.zshrc` once, and from then on just
-type `scan`:
+**One-word shortcut:** [`scripts/setup-termux.sh`](scripts/setup-termux.sh)
+installs a `scan` shell function into your Termux rc file. From then on:
 
 ```sh
-alias scan='sudo sh /data/local/tmp/mt76-mon.sh; sudo airodump-ng mon0'
+scan                 # create mon0 if needed, scan everything
+scan -d <BSSID>      # targeted capture: auto-detects channel + ESSID,
+                     # saves <ESSID>-01.cap in the current directory
 ```
 
 ---

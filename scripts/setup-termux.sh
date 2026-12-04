@@ -8,8 +8,11 @@
 #      (Termux no longer ships it in any repository) - skipped if the
 #      suite is already installed.
 #   4. Fixes your shell rc file (~/.zshrc or ~/.bashrc, backed up first):
-#      adds $PREFIX/sbin to PATH (the capture tools live there) and a
-#      one-word `scan` alias that creates mon0 and starts airodump-ng.
+#      adds $PREFIX/sbin to PATH (the capture tools live there) and the
+#      `scan` function: `scan` alone scans everything; `scan -d <BSSID>`
+#      runs a targeted capture saved as <ESSID>-01.cap in the current
+#      directory, auto-detecting the channel (and ESSID) when no channel
+#      is given.
 #   5. Verifies the result and prints the next steps.
 #
 # ============================================================================
@@ -139,11 +142,55 @@ else
   ok '$PREFIX/sbin already on PATH - skipped'
 fi
 
-if ! grep -q 'alias scan=' "$RC"; then
-  printf "alias scan='sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh; sudo airodump-ng mon0'\n" >> "$RC"
-  ok 'Added the `scan` alias'
+if ! grep -q 'mt76-android scan function' "$RC"; then
+  cat >> "$RC" <<'EOF'
+
+# mt76-android scan function: `scan` = full scan; `scan -d <BSSID>
+# [channel]` = targeted capture saved as <ESSID>-01.cap in the current
+# directory (channel and ESSID auto-detected when no channel is given).
+scan() {
+  if [[ "$1" == "-d" ]]; then
+    if [[ -z "$2" ]]; then
+      echo "usage: scan -d <BSSID> [channel]"
+      return 1
+    fi
+    sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh
+    local ch="$3"
+    local name="capture"
+    if [[ -z "$ch" ]]; then
+      echo "Detecting channel and ESSID for $2 (15s)..."
+      sudo rm -f /data/local/tmp/scan-detect-01.csv
+      sudo timeout 15 airodump-ng -w /data/local/tmp/scan-detect --output-format csv mon0 >/dev/null 2>&1
+      local det=$(sudo awk -F, -v b="$2" 'toupper($1) == toupper(b) {c=$4; gsub(/ /,"",c); e=$14; gsub(/^ +| +$/,"",e); print c "|" e; exit}' /data/local/tmp/scan-detect-01.csv 2>/dev/null)
+      sudo rm -f /data/local/tmp/scan-detect-01.csv
+      ch="${det%%|*}"
+      local essid="${det#*|}"
+      if [[ "$det" == *"|"* && -n "$essid" ]]; then
+        name="${essid//[^A-Za-z0-9._-]/_}"
+        name="${name##.}"
+        [[ -z "$name" ]] && name="capture"
+      fi
+      if [[ -n "$ch" ]]; then
+        echo "Channel detected: $ch - locking onto it"
+      else
+        echo "BSSID not heard in 15s - capturing with channel hopping"
+      fi
+    fi
+    echo "Saving capture to: $PWD/$name-01.cap"
+    if [[ -n "$ch" ]]; then
+      sudo airodump-ng -c "$ch" --bssid "$2" -w "$PWD/$name" --output-format pcap mon0
+    else
+      sudo airodump-ng --bssid "$2" -w "$PWD/$name" --output-format pcap mon0
+    fi
+  else
+    sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh
+    sudo airodump-ng mon0
+  fi
+}
+EOF
+  ok 'Added the `scan` function (scan / scan -d <BSSID>)'
 else
-  ok '`scan` alias already present - skipped'
+  ok '`scan` function already present - skipped'
 fi
 export PATH="$PREFIX/bin:$PREFIX/sbin:$PATH"
 say ""

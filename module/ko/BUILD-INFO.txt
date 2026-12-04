@@ -1,0 +1,16 @@
+Driver set bundled in this module
+==================================
+
+Device        : Samsung Galaxy S25 Ultra (SM-S938B)
+Firmware build: S938BXXUDDZJB (Android 17 / One UI 9.0)
+Kernel        : 6.6.127-android15-8
+vermagic      : 6.6.127-android15-8-p87b1ce1-abogkiS938BXXUDDZJB-4k SMP preempt mod_unload modversions aarch64
+Built         : 2026-12-03
+
+These .ko files load ONLY on a kernel with that exact vermagic.
+Check yours first (see scripts/device-info.sh), or the module will not load.
+
+For any other kernel: rebuild the drivers (docs/manual-build.md or
+scripts/build-mt76.sh) and replace the files in this directory, keeping the
+names: mt76.ko, mt76-usb.ko, mt76x02-lib.ko, mt76x02-usb.ko,
+mt76x2-common.ko, mt76x2u.ko.

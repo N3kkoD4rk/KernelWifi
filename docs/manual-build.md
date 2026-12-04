@@ -35,8 +35,18 @@ Also get a reference **vermagic** from any stock module (on a PC:
 ## Step 1 — Get the exact kernel source
 
 - **Samsung:** the [Samsung Open Source Release Center](https://opensource.samsung.com)
-  publishes a source package per model + build (e.g. `SM-S938B`,
-  `S938BXXUDDZJB`). Download the one that matches your build *exactly*.
+  publishes a source package per model + build. Step by step:
+  1. Note your exact model and build (Settings → About phone → Software
+     information), e.g. `SM-S938B` / `S938BXXUDDZJB`.
+  2. On opensource.samsung.com, search the model number and open its page.
+  3. In the firmware list, find the row whose version matches your build
+     string and download the source package (it can take a while to appear
+     after a firmware release; if your build is not listed yet, the drivers
+     cannot be built for it yet — there is no workaround, the source must
+     match).
+  4. Extract it. It contains the kernel tree (or the vendor part of it) plus
+     a README with the vendor's own build instructions — read that README,
+     it states the expected base kernel and compiler.
 - Recent Galaxy kernels are **GKI** (Generic Kernel Image): a Google common
   kernel base (here the `android15-6.6` branch of
   `android.googlesource.com/kernel/common`) plus the vendor's configuration

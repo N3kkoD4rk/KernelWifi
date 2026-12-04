@@ -1,0 +1,3 @@
+#!/system/bin/sh
+# Wrapper so the bundled iw is reachable from any root shell.
+exec /data/adb/modules/mt76-android/bin/iw "$@"

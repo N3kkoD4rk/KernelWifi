@@ -39,9 +39,17 @@ else
   echo "wlan1 not present (adapter unplugged?) - driver stays armed"
 fi
 
-# 4) Stage the monitor-mode helper where any root shell can reach it.
+# 4) Stage CLI helpers and the aircrack-ng crypto library, and make sure the
+#    bundled tools are executable.
+cp "$MODDIR/tools/mt76-iw" /data/local/tmp/mt76-iw
 cp "$MODDIR/tools/mt76-mon.sh" /data/local/tmp/mt76-mon.sh
-chmod 755 /data/local/tmp/mt76-mon.sh
-chmod 755 "$MODDIR/tools/"*.sh 2>/dev/null
+chmod 755 /data/local/tmp/mt76-iw /data/local/tmp/mt76-mon.sh
+mkdir -p /data/aw
+if [ -f "$MODDIR/alpine/usr/lib/libaircrack-ce-wpa.so" ]; then
+  cp -f "$MODDIR/alpine/usr/lib/libaircrack-ce-wpa.so" /data/aw/libaircrack-ce-wpa.so
+  cp -f "$MODDIR/alpine/usr/lib/libaircrack-ce-wpa.so" /data/aw/awaircrack-ce-wpa.so
+  chmod 644 /data/aw/libaircrack-ce-wpa.so /data/aw/awaircrack-ce-wpa.so
+fi
+chmod 755 "$MODDIR/bin/"* "$MODDIR/tools/"*.sh "$MODDIR/alpine/lib/ld-musl-aarch64.so.1" 2>/dev/null
 echo "=== mt76-android done ==="
 exit 0

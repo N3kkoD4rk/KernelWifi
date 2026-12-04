@@ -149,16 +149,13 @@ if ! grep -q 'mt76-android scan function' "$RC"; then
 # [channel]` = targeted capture saved as <ESSID>-01.cap in the current
 # directory (channel and ESSID auto-detected when no channel is given).
 scan() {
-  exec 9>"$HOME/.scan.lock"
-  if ! flock -n 9; then
-    echo "mon0 busy: another scan/capture is already running - stop it first (Ctrl+C)"
-    exec 9>&-
-    return 1
-  fi
+  # A new scan always wins: stop any scan/capture still running in
+  # the background first, so two airodumps never fight over mon0.
+  sudo pkill -x airodump-ng 2>/dev/null
+  sleep 1
   if [[ "$1" == "-d" ]]; then
     if [[ -z "$2" ]]; then
       echo "usage: scan -d <BSSID> [channel]"
-      exec 9>&-
       return 1
     fi
     sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh
@@ -193,7 +190,6 @@ scan() {
     sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh
     sudo airodump-ng mon0
   fi
-  exec 9>&-
 }
 EOF
   ok 'Added the `scan` function (scan / scan -d <BSSID>)'

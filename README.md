@@ -257,7 +257,7 @@ module/            The complete KernelSU module (no web UI — terminal-first):
                    module.prop · service.sh · ko/ (drivers, reference build)
                    firmware/ · bin/ (iw + aircrack-ng) · alpine/ (musl userland
                    the bundled tools run on) · tools/ (mt76-iw, mt76-mon.sh)
-scripts/           build-mt76.sh · package-module.sh · device-info.sh
+scripts/           build-mt76.sh · package-module.sh · device-info.sh · setup-termux.sh
 docs/              The guided path: 01-compatibility · 02-install ·
                    03-build-drivers · 04-termux · 05-troubleshooting
 ```

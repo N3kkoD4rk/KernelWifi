@@ -13,6 +13,13 @@ the aircrack-ng suite and root access (`sudo`/`su` via KernelSU or Magisk).
   Wi-Fi does not support monitor mode with stock drivers. Offline cracking
   of an existing capture needs no adapter at all.
 
+> **In a hurry?** [`scripts/setup-termux.sh`](../scripts/setup-termux.sh)
+> automates sections 1–2 below plus the `scan` alias from section 5:
+> preflight checks, dependencies, the source build, and the PATH fix.
+> **Review it before running** — its header carries a compatibility
+> checklist (architecture, root, Termux build, storage). It asks for
+> confirmation before changing anything and is safe to re-run.
+
 ## 1. Install aircrack-ng (compiled from source)
 
 Termux no longer ships aircrack-ng in any repository, so it is built from

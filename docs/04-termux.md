@@ -154,6 +154,12 @@ WPA2/WPA3/OPN, with associated clients in the lower half:
 
 ![airodump-ng scanning on mon0](images/proof-scan.png)
 
+The same scan running on the phone itself, seen in Android's Recents
+view — a real screenshot from the reference device (the other apps in
+Recents are blurred out):
+
+![The scan running on the phone, Android Recents view](images/proof-phone-recents.jpg)
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |

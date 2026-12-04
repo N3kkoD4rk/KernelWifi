@@ -160,6 +160,11 @@ Recents are blurred out):
 
 ![The scan running on the phone, Android Recents view](images/proof-phone-recents.jpg)
 
+And the physical setup — the reference phone with the Alfa
+AWUS036ACM plugged in over OTG, mid-scan:
+
+![The reference setup: phone + Alfa adapter, scanning](images/proof-setup.jpg)
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |

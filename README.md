@@ -172,6 +172,11 @@ vermagic acid test: **[docs/03-build-drivers.md](docs/03-build-drivers.md)**.
 
 ## ✅ Proof it works
 
+The reference setup in the flesh — Galaxy S25 Ultra, the Alfa
+AWUS036ACM on a USB-C OTG adapter, mid-scan:
+
+![The reference setup: phone + Alfa adapter, scanning](docs/images/proof-setup.jpg)
+
 Real `airodump-ng` output on `mon0`, captured on the reference device
 (Galaxy S25 Ultra, temporary KernelSU root, Alfa AWUS036ACM). BSSIDs and
 network names are partially blurred for privacy — everything else is

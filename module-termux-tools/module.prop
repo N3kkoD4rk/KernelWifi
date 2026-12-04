@@ -1,0 +1,6 @@
+id=mt76-termux-tools
+name=MT76 Termux Tools
+version=1.0
+versionCode=1
+author=N3kkoD4rk
+description=Deploys the Termux scan tools at boot: detect.sh (channel/ESSID detection) to /data/local/tmp, scanview.py (table UI) and the scan/deauth shell functions to the Termux home. Companion to the mt76-android module; the whys are in docs/05 of the repo.

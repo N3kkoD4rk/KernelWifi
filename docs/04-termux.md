@@ -123,29 +123,42 @@ sudo sh /data/adb/modules/mt76-android/tools/mt76-mon.sh
 # Scan everything:
 sudo airodump-ng mon0
 
-# Targeted capture (handshake):
-sudo airodump-ng -c <channel> --bssid <AP-MAC> -w capture mon0
+# Targeted capture (handshake). --ignore-negative-one is needed on
+# this driver - its channel readback is broken (guide 05):
+sudo airodump-ng --ignore-negative-one -c <channel> --bssid <AP-MAC> -w capture mon0
 
-# Deauth (your own network / authorized tests only):
-sudo aireplay-ng --deauth 10 -a <AP-MAC> -c <client-MAC> mon0
+# Deauth (your own network / authorized tests only). Same flag, or
+# aireplay refuses with a "channel -1" error (same root cause):
+sudo aireplay-ng --ignore-negative-one --deauth 10 -a <AP-MAC> -c <client-MAC> mon0
 
 # Crack a captured handshake, no root or adapter needed:
 aircrack-ng -w wordlist.txt capture-01.cap
 ```
 
 **Shortcut:** tired of typing the long lines? The setup script
-([`scripts/setup-termux.sh`](../scripts/setup-termux.sh)) installs a
-`scan` shell function into your `~/.zshrc` (or `~/.bashrc`) — or copy
-it from there by hand. From then on:
+([`scripts/setup-termux.sh`](../scripts/setup-termux.sh)) installs the
+`scan` and `deauth` shell functions (scan tools v2) into your
+`~/.zshrc` (or `~/.bashrc`), plus the two helpers they use
+(`~/scanview.py`, and `detect.sh` staged into `/data/local/tmp`) — or
+copy them from there by hand. The identical toolset also ships as a
+flashable KernelSU module ([`module-termux-tools/`](../module-termux-tools/))
+that deploys the same files at boot. From then on:
 
 ```sh
-scan                        # create mon0 if needed, scan everything
-scan -d <BSSID>             # targeted capture: auto-detects the channel
-                            # and the ESSID (15 s listen), locks onto the
-                            # channel, saves <ESSID>-01.cap in the current
-                            # directory (pcap only)
+scan                        # create mon0 if needed, table scan of
+                            # everything (raw airodump UI: `scan -r`)
+scan -d <BSSID>             # targeted capture: silently auto-detects
+                            # the channel and the ESSID, locks onto
+                            # the channel, saves <ESSID>-01.cap in the
+                            # current directory (pcap only)
 scan -d <BSSID> <channel>   # same, with the channel given (skips the
-                            # detection listen; file is capture-01.cap)
+                            # detection; file is capture-01.cap)
+deauth -d <BSSID>           # 20-packet deauth burst against all
+                            # clients of the AP. If a `scan -d` capture
+                            # of the same BSSID is already running, the
+                            # burst fires ALONGSIDE it - the capture
+                            # is never killed (guide 05 explains why)
+deauth -d <BSSID> -c <MAC>  # same, against a single client
 ```
 
 Captures written by the helper scripts land wherever you point `-w`;
@@ -166,6 +179,15 @@ And `airodump-ng mon0` hearing the neighbourhood — 15 networks,
 WPA2/WPA3/OPN, with associated clients in the lower half:
 
 ![airodump-ng scanning on mon0](images/proof-scan.png)
+
+And a targeted capture (`scan -d`) locked onto channel 6, with the
+`WPA handshake:` notice in the header and both clients showing
+`EAPOL`. On this driver that notice used to be overwritten within a
+second by a `fixed channel mon0: -1` message; the scan tools pass
+`--ignore-negative-one`, which is what makes it stay — the full story
+is in [guide 05](05-troubleshooting.md):
+
+![Targeted capture with a captured WPA handshake](images/proof-handshake.jpg)
 
 The same scan running on the phone itself, seen in Android's Recents
 view — a real screenshot from the reference device (the other apps in

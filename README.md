@@ -185,6 +185,13 @@ clients associated.
 
 ![airodump-ng scanning on mon0](docs/images/proof-scan.png)
 
+A targeted capture locked onto channel 6, `WPA handshake:` notice in
+the header — on this driver that notice only stays put thanks to
+`--ignore-negative-one` ([guide 05](docs/05-troubleshooting.md)
+tells the whole story):
+
+![Targeted capture with a captured WPA handshake](docs/images/proof-handshake.jpg)
+
 More captures — the adapter's interfaces and the monitor interface
 already receiving packets — are in
 [guide 04](docs/04-termux.md#6-what-working-output-looks-like).

@@ -90,6 +90,8 @@ enumerates it on the OTG port (`wlan0` is the phone's internal Wi-Fi).
 If `wlan1` is missing even as root, the phone has not seen the adapter
 at all: check the OTG cable/adapter first, then the module's boot log.
 
+![Warning: never run airmon-ng on the internal Wi-Fi — always answer n](images/warning-airmon-ng.png)
+
 > [!CAUTION]
 > **Never run `airmon-ng` against the phone's internal Wi-Fi.** On
 > Samsung devices the internal radio runs on the vendor "wonder" /

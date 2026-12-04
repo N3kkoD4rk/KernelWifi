@@ -22,6 +22,18 @@ kernel modules (`.ko`) matched exactly to the phone's stock kernel, and
 loaded at boot by a KernelSU module that also stages the chip firmware and
 bundles `iw` + the **aircrack-ng** suite.
 
+![Warning: never run airmon-ng on the internal Wi-Fi — rfkill / "assign wonder?" prompt: always answer n, otherwise kernel panic](docs/images/warning-airmon-ng.png)
+
+> [!CAUTION]
+> **Never run `airmon-ng` against the phone's internal Wi-Fi.** It cannot
+> drive the vendor Wi-Fi stack (Samsung "wonder" / qca_cld3). It will
+> warn `Your kernel supports rfkill but you don't have rfkill installed`
+> and ask `Found wonder with no interfaces assigned, would you like to
+> assign one to it? [y/n]` — **always answer `n`**. Installing `rfkill`
+> does not help; pushing on can **panic the kernel and reboot the
+> phone**. Monitor mode is for the USB adapter only, via the module's
+> helper. Full explanation: [guide 04 · Termux](docs/04-termux.md).
+
 ---
 
 ## 📑 Contents

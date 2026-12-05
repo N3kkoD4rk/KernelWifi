@@ -12,11 +12,13 @@ injection, plus aircrack-ng, on the stock kernel.**
 </div>
 
 Turn a USB Wi-Fi adapter into a full monitor-mode capture device on a
-rooted Android phone — **no custom kernel, no ROM change**. Currently
-supported: adapters on the MediaTek **MT7612U** chipset (reference adapter:
-**Alfa AWUS036ACM**), with more chipsets planned — the packaging method is
-chipset-agnostic. A second device, the **Tecno KJ6** with the Atheros
-**AR9271**, is ported below.
+rooted Android phone — **no custom kernel, no ROM change**. Two devices
+are supported today: the **Samsung Galaxy S25 Ultra** with MediaTek
+**MT7612U** adapters (reference adapter: **Alfa AWUS036ACM**), and the
+**TECNO Spark 20 Pro (KJ6)** with Atheros **AR9271** adapters. The exact
+firmware builds are in the table under Path A — a driver set loads only
+on its own row's kernel. The packaging method is chipset-agnostic, so more
+ports are possible.
 
 The drivers are the mainline Linux **mt76** stack, compiled as external
 kernel modules (`.ko`) matched exactly to the phone's stock kernel, and
@@ -43,6 +45,7 @@ bundles `iw` + the **aircrack-ng** suite.
 - [How it works](#-how-it-works)
 - [Path A — your kernel matches: just install](#-path-a--your-kernel-matches-just-install)
 - [Path B — any other kernel: build your drivers](#-path-b--any-other-kernel-build-your-drivers)
+- [Tecno KJ6 (Spark 20 Pro) — ath9k_htc port](#-tecno-kj6-spark-20-pro--ath9k_htc-port)
 - [Proof it works](#-proof-it-works)
 - [Connecting the adapter & capturing](#-connecting-the-adapter--capturing)
 - [Termux](#-termux)
@@ -111,26 +114,31 @@ MT7612U USB adapter and a USB-C OTG cable.
 
 ## 📦 Path A — your kernel matches: just install
 
-The module in this repo ships with drivers built for:
+Ready-made drivers exist for exactly these two devices — and only for
+these exact builds:
 
-| Device | Firmware build | Kernel |
-|---|---|---|
-| Samsung Galaxy S25 Ultra (**SM-S938B**) | **S938BXXUDDZJB** (Android 17) | 6.6.127-android15-8 |
+| Device | Firmware build | Kernel | USB adapter | Get it | Status |
+|---|---|---|---|---|---|
+| Samsung Galaxy S25 Ultra (**SM-S938B**) | **S938BXXUDDZJB** (Android 17) | 6.6.127-android15-8 | MT7612U (Alfa AWUS036ACM) | Module in this repo + Releases | ✅ Verified with a real adapter (monitor mode + capture) |
+| TECNO Spark 20 Pro (**KJ6**) | **KJ6-H897IL-U-OPPJ-PJ-250915V264** (Android 13) | 5.10.226-android12-9-00047-g4968e29b7f92-ab12786767 | AR9271 (TP-Link TL-WN422G / TL-WN722N) | Release `tecno-kj6-v1.3` (Magisk module) | ⚠️ Drivers load — antenna test pending (see below) |
 
-> The reference device is rooted with a **temporary KernelSU root**
-> (started per boot) — nothing in this project requires a permanent
-> root install.
+> Root: the Samsung runs a **temporary KernelSU root** (started per boot)
+> and the Tecno runs **Magisk** — nothing in this project requires a
+> permanent root install.
 
-**Check yours first** — the drivers load only if your vermagic is identical
-(see `module/ko/BUILD-INFO.txt`). On the phone, in a root shell:
+**Check yours first** — the drivers load only if your phone matches a row
+exactly, build and kernel (for the Samsung, see `module/ko/BUILD-INFO.txt`).
+On the phone, in a root shell:
 
 ```sh
 sh scripts/device-info.sh        # prints kernel, compiler and vermagic
 ```
 
-If it matches, either grab the ready-made zip from the
-[**Releases**](https://github.com/N3kkoD4rk/android-usb-wifi-monitor/releases) page, or
-package it yourself:
+If yours is the Samsung, either grab the ready-made zip from the
+[**Releases**](https://github.com/N3kkoD4rk/KernelWifi/releases) page, or
+package it yourself. If yours is the Tecno, grab the Magisk module from the
+[**tecno-kj6-v1.3 release**](https://github.com/N3kkoD4rk/KernelWifi/releases/tag/tecno-kj6-v1.3)
+instead and follow the Tecno section below:
 
 ```sh
 ./scripts/package-module.sh --out mt76-android.zip
@@ -186,6 +194,8 @@ compiled against the phone's own stack, and all four modules load cleanly
 on the stock kernel:
 
 ![ath9k_htc modules loaded on the Tecno KJ6](docs/images/kj6-ath9k-loaded.jpg)
+
+**Download:** the ready-made Magisk module is on the [**tecno-kj6-v1.3 release**](https://github.com/N3kkoD4rk/KernelWifi/releases/tag/tecno-kj6-v1.3).
 
 > [!WARNING]
 > **Not yet tested with a real antenna.** The drivers load (photo above),

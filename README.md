@@ -213,13 +213,20 @@ airodump-ng mon0
 ```
 
 **One-word shortcut:** [`scripts/setup-termux.sh`](scripts/setup-termux.sh)
-installs a `scan` shell function into your Termux rc file. From then on:
+installs `scan` and `deauth` shell functions into your Termux rc file. From then on:
 
 ```sh
 scan                 # create mon0 if needed, scan everything
 scan -d <BSSID>      # targeted capture: auto-detects channel + ESSID,
                      # saves <ESSID>-01.cap in the current directory
+deauth -d <BSSID>              # 20-packet deauth burst against the whole AP
+deauth -d <BSSID> -c <CLIENT>  # 20-packet deauth burst against one client
 ```
+
+`deauth` is built to run alongside a capture: open a second session in the
+same Termux (swipe in from the left edge → NEW SESSION) and fire it there —
+it reuses the running capture's channel and never kills a capture of the
+same target.
 
 ---
 

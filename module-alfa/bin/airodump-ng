@@ -1,0 +1,3 @@
+#!/system/bin/sh
+ROOT=/data/adb/modules/alfa-mt76/alpine
+exec $ROOT/lib/ld-musl-aarch64.so.1 --library-path $ROOT/usr/lib:$ROOT/lib $ROOT/usr/sbin/airodump-ng "$@"

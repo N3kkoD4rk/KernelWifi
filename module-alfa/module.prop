@@ -1,0 +1,6 @@
+id=alfa-mt76
+name=Alfa MT7612U (mt76) Driver + Panel
+version=1.6
+versionCode=7
+author=Ryuk
+description=Driver stack for the Alfa AWUS036ACM (MT7612U) on the stock kernel, plus a WebUI panel (open it from KsuWebUI or MMRL): monitor mode, airodump-ng scanning with target and client lists, targeted capture, handshake check, deauth (one client or the whole AP, packet count) and pcapng conversion. v1.6: the drivers no longer load at boot and the firmware staging no longer shadows the stock /vendor/firmware - together they killed Bluetooth on the SM-S938B. The stack loads on demand when the adapter is used (alfa-mon.sh / panel) and unloads when the session ends.

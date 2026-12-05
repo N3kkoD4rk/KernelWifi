@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alfa · Panel</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; background: #000; color: #f5f5f5; padding: 14px; }
+  h1 { font-size: 21px; margin: 2px 0; font-weight: 700; letter-spacing: .02em; }
+  h1 .dot { color: #22d3ee; }
+  .sub { color: #c9c9c9; font-size: 13px; margin-bottom: 14px; }
+  .card { background: #0a0a0a; border: 1px solid #525252; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 13px; margin: 0 0 12px; color: #fff; text-transform: uppercase; letter-spacing: .1em; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 13px; font-weight: 700; color: #000; flex: none; }
+  .n-status { background: #e5e5e5; } .n-mon { background: #22d3ee; } .n-scan { background: #a78bfa; }
+  .n-target { background: #fbbf24; } .n-caps { background: #4ade80; } .n-console { background: #94a3b8; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 6px 10px; border-radius: 6px; background: #111; border: 1px solid #737373; color: #e5e5e5; display: inline-flex; align-items: center; gap: 7px; }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: #737373; display: inline-block; flex: none; }
+  .chip.ok { border-color: #4ade80; } .chip.ok i { background: #4ade80; }
+  .chip.info { border-color: #22d3ee; } .chip.info i { background: #22d3ee; }
+  .chip.bad { border-color: #f87171; color: #fca5a5; } .chip.bad i { background: #f87171; }
+  button { appearance: none; border: 1.5px solid #e5e5e5; background: #fff; color: #000; font-family: inherit; font-size: 16px; font-weight: 700; padding: 13px 14px; border-radius: 8px; min-height: 54px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  button:active { filter: brightness(.8); }
+  button.secondary { background: #000; color: #fff; }
+  button:disabled { opacity: .35; }
+  button.b-mon { border-color: #22d3ee; color: #22d3ee; background: #000; }
+  button.b-scan { background: #a78bfa; border-color: #a78bfa; color: #000; }
+  button.b-cap { background: #4ade80; border-color: #4ade80; color: #000; }
+  button.b-deauth { background: #000; border-color: #f87171; color: #f87171; }
+  button svg { flex: none; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .stack > * { margin-bottom: 8px; }
+  select, input[type=number] { width: 100%; min-height: 52px; font-size: 16px; font-family: inherit; background: #111; color: #fff; border: 1.5px solid #737373; border-radius: 8px; padding: 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid #2b2b2b; text-align: left; vertical-align: top; }
+  th { color: #a3a3a3; font-weight: 400; }
+  tr.ap { cursor: pointer; border-left: 4px solid transparent; }
+  tr.selected { background: #fff; color: #000; }
+  tr.selected .bssid { color: #444; }
+  .essid { font-weight: 700; font-size: 14px; }
+  .bssid { color: #a3a3a3; font-size: 11px; }
+  .sec { font-weight: 700; white-space: nowrap; }
+  .sec i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .badge { display: inline-block; padding: 7px 13px; border: 1.5px solid #fbbf24; border-radius: 6px; font-weight: 700; font-size: 14px; background: #000; color: #fbbf24; }
+  .badge.yes { background: #4ade80; border-color: #4ade80; color: #000; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 11px; color: #d4d4d4; max-height: 260px; overflow: auto; margin: 0; }
+  #consolePre { background: #050505; border: 1px solid #333; border-radius: 8px; padding: 10px; max-height: 300px; color: #86efac; }
+  .file { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #2b2b2b; font-size: 13px; }
+  .file .nm { flex: 1; word-break: break-all; }
+  .file button { width: auto; min-height: 40px; padding: 8px 12px; font-size: 13px; }
+  .client { padding: 9px 8px; border-bottom: 1px solid #2b2b2b; font-size: 13px; cursor: pointer; border-radius: 4px; }
+  .client.sel { background: #fbbf24; color: #000; font-weight: 700; }
+  #toast { position: fixed; left: 14px; right: 14px; bottom: 14px; background: #fff; color: #000; padding: 12px 14px; border-radius: 8px; font-size: 14px; font-weight: 700; display: none; z-index: 9; }
+  .hint { color: #a3a3a3; font-size: 12px; margin-top: 8px; }
+  .kv { font-size: 14px; word-break: break-all; }
+  label.lbl { display: block; font-size: 12px; color: #a3a3a3; margin: 12px 0 5px; text-transform: uppercase; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<h1>ALFA <span class="dot">·</span> PANEL</h1>
+
+<div class="card">
+  <h2><span class="num n-status">0</span> Estado</h2>
+  <div class="chips" id="chips"><span class="chip">Cargando…</span></div>
+  <div class="hint" id="stateLine"></div>
+</div>
+
+<div class="card">
+  <h2><span class="num n-mon">1</span> Modo monitor</h2>
+  <div class="row">
+    <button id="btnMonOn" class="b-mon">Activar monitor</button>
+    <button id="btnMonOff" class="secondary">Desactivar</button>
+  </div>
+  <label class="lbl">Canal (solo si quieres fijar uno)</label>
+  <div class="stack">
+    <select id="selChannel">
+      <option value="1">Ch 1 · 2.4 GHz</option>
+      <option value="6">Ch 6 · 2.4 GHz</option>
+      <option value="11">Ch 11 · 2.4 GHz</option>
+      <option value="2">Ch 2 · 2.4 GHz</option>
+      <option value="3">Ch 3 · 2.4 GHz</option>
+      <option value="4">Ch 4 · 2.4 GHz</option>
+      <option value="5">Ch 5 · 2.4 GHz</option>
+      <option value="7">Ch 7 · 2.4 GHz</option>
+      <option value="8">Ch 8 · 2.4 GHz</option>
+      <option value="9">Ch 9 · 2.4 GHz</option>
+      <option value="10">Ch 10 · 2.4 GHz</option>
+      <option value="36">Ch 36 · 5 GHz</option>
+      <option value="40">Ch 40 · 5 GHz</option>
+      <option value="44">Ch 44 · 5 GHz</option>
+      <option value="48">Ch 48 · 5 GHz</option>
+      <option value="149">Ch 149 · 5 GHz</option>
+      <option value="157">Ch 157 · 5 GHz</option>
+      <option value="161">Ch 161 · 5 GHz</option>
+    </select>
+    <button id="btnChannel" class="secondary">Fijar canal</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="num n-scan">2</span> Escaneo · airodump</h2>
+  <div class="stack">
+    <select id="selBand">
+      <option value="abg" selected>Todas las bandas (salta por todos los canales, como en Linux)</option>
+      <option value="bg">Solo 2.4 GHz</option>
+      <option value="a">Solo 5 GHz</option>
+    </select>
+    <div class="row">
+      <button id="btnScan" class="b-scan">Scan</button>
+      <button id="btnScanStop" class="secondary">Detener</button>
+    </div>
+  </div>
+  <div id="scanTable" style="margin-top:10px"><div class="hint">Sin datos todavía. Pulsa Scan y mira la consola de abajo: ahí ves airodump en vivo.</div></div>
+  <div class="hint"><span style="color:#4ade80">● Abierta</span> · <span style="color:#facc15">● WPA/WPA2</span> · <span style="color:#f87171">● WPA3</span> · Toca una red para fijarla como objetivo.</div>
+</div>
+
+<div class="card">
+  <h2><span class="num n-target">3</span> Objetivo</h2>
+  <div class="kv" id="targetInfo">Ningún objetivo elegido.</div>
+  <label class="lbl">Clientes del objetivo</label>
+  <div id="clientList"><div class="hint">Sin clientes a la vista.</div></div>
+  <div style="margin:12px 0">
+    <span class="badge" id="hsBadge">Handshake: —</span>
+  </div>
+  <div class="row">
+    <button id="btnCap" class="b-cap">Capturar objetivo</button>
+    <button id="btnCapStop" class="secondary">Detener captura</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="btnHs" class="secondary">Comprobar handshake</button>
+  </div>
+  <label class="lbl">Deauth · destino</label>
+  <select id="selDeauthTarget">
+    <option value="ALL">Todo el AP (broadcast)</option>
+  </select>
+  <label class="lbl">Deauth · cantidad de paquetes</label>
+  <div class="row">
+    <input type="number" id="inpDeauthCount" value="20" min="1" max="1000">
+    <button id="btnDeauth" class="b-deauth">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+      Enviar deauth
+    </button>
+  </div>
+  <div class="hint">El deauth tumba un instante al destino para forzar la reconexión y pescar el handshake. Solo en redes tuyas o con permiso.</div>
+</div>
+
+<div class="card">
+  <h2><span class="num n-caps">4</span> Capturas guardadas</h2>
+  <div id="capList"><div class="hint">Cargando…</div></div>
+  <div class="hint">Carpeta: Descargas/alfa-scans. Los .cap se convierten a .pcapng con su botón.</div>
+  <div class="row" style="margin-top:8px"><button id="btnCaps" class="secondary">Actualizar lista</button></div>
+</div>
+
+<div class="card">
+  <h2><span class="num n-console">5</span> Consola en vivo</h2>
+  <pre id="consolePre">—</pre>
+  <div class="hint">Salida real de la shell y de airodump, en directo.</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var B = '/data/adb/modules/alfa-mt76/backend/';
+var target = null;
+var scanning = false, capturing = false;
+var lastData = { aps: [], stations: {}, clients: {} };
+
+function execCmd(cmd) {
+  return new Promise(function (resolve) {
+    if (!window.ksu || !ksu.exec) { resolve(''); return; }
+    var done = false;
+    function fin(s) { if (!done) { done = true; resolve(s || ''); } }
+    try {
+      var p = ksu.exec(cmd);
+      if (p && typeof p.then === 'function') {
+        p.then(function (r) { fin(r && r.stdout); }).catch(function () { fin(''); });
+        setTimeout(function () { fin(''); }, 25000);
+        return;
+      }
+    } catch (e) {}
+    var cb = 'cb_' + Math.random().toString(36).slice(2);
+    window[cb] = function (errno, stdout, stderr) { try { delete window[cb]; } catch (e) {} fin(stdout); };
+    try { ksu.exec(cmd, '{}', cb); } catch (e) { fin(''); }
+    setTimeout(function () { fin(''); }, 25000);
+  });
+}
+function sh(script, args) { return execCmd('sh ' + B + script + (args ? ' ' + args : '')); }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(function () { t.style.display = 'none'; }, 4200);
+  if (window.ksu && ksu.toast) { try { ksu.toast(msg); } catch (e) {} }
+}
+function esc(s) { return String(s).replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function parseKV(out) {
+  var o = {};
+  (out || '').split('\n').forEach(function (l) {
+    var i = l.indexOf('=');
+    if (i > 0) o[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+  });
+  return o;
+}
+function fmtSize(n) {
+  n = parseInt(n, 10) || 0;
+  if (n > 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  if (n > 1024) return (n / 1024).toFixed(0) + ' KB';
+  return n + ' B';
+}
+function secColor(priv) {
+  var p = (priv || '').toUpperCase();
+  if (p.indexOf('WPA3') >= 0) return '#f87171';
+  if (p.indexOf('WPA') >= 0) return '#facc15';
+  if (p.indexOf('WEP') >= 0) return '#fb923c';
+  return '#4ade80';
+}
+
+async function refreshStatus() {
+  var kv = parseKV(await sh('status.sh'));
+  var chips = [];
+  function chip(txt, cls) { chips.push('<span class="chip ' + cls + '"><i></i>' + txt + '</span>'); }
+  chip(kv.driver === 'loaded' ? 'Driver OK' : 'Driver X', kv.driver === 'loaded' ? 'ok' : 'bad');
+  chip(kv.adapter === 'present' ? 'Alfa conectada' : 'Alfa no detectada', kv.adapter === 'present' ? 'ok' : 'bad');
+  if (kv.phy && kv.phy !== 'none') chip(kv.phy, 'info');
+  chip(kv.mon0 === 'present' ? 'Monitor ON (mon0)' : 'Monitor OFF', kv.mon0 === 'present' ? 'ok' : '');
+  if (kv.channel && kv.channel !== 'none') chip('Canal ' + kv.channel, 'info');
+  document.getElementById('chips').innerHTML = chips.join('');
+  scanning = kv.scan === 'running';
+  capturing = kv.cap === 'running';
+  var line = [];
+  if (scanning) line.push('Escaneando todos los canales…');
+  if (capturing) line.push('Capturando ' + (kv.cap_bssid || '') + (kv.cap_base ? ' · ' + kv.cap_base : ''));
+  document.getElementById('stateLine').textContent = line.join('  ·  ');
+  if (capturing) setHsBadge(kv.hs);
+  return kv;
+}
+function setHsBadge(hs) {
+  var b = document.getElementById('hsBadge');
+  if (hs === 'yes') { b.className = 'badge yes'; b.textContent = 'Handshake: ¡CAPTURADO!'; }
+  else if (hs === 'no') { b.className = 'badge'; b.textContent = 'Handshake: esperando…'; }
+  else { b.className = 'badge'; b.textContent = 'Handshake: —'; }
+}
+
+function parseAirodump(csv) {
+  var aps = [], stations = {}, clients = {};
+  if (!csv) return { aps: aps, stations: stations, clients: clients };
+  var lines = csv.split(/\r?\n/);
+  var mode = 'ap';
+  lines.forEach(function (line) {
+    if (line.indexOf('Station MAC,') === 0) { mode = 'st'; return; }
+    if (line.indexOf('BSSID,') === 0) { mode = 'ap'; return; }
+    if (!line.trim()) return;
+    var p = line.split(', ');
+    if (mode === 'ap') {
+      if (p.length < 14) return;
+      var essid = p[13];
+      if (p.length > 15) essid = p.slice(13, p.length - 1).join(', ');
+      aps.push({
+        bssid: p[0].trim(), channel: p[3].trim(), privacy: p[5].trim(),
+        cipher: p[6].trim(), auth: p[7].trim(), power: p[8].trim(),
+        essid: essid ? essid.trim() : '(oculta)'
+      });
+    } else {
+      if (p.length < 6) return;
+      var mac = p[0].trim(), ap = p[5].split(',')[0].trim();
+      if (ap && ap !== '(not associated)') {
+        stations[ap] = (stations[ap] || 0) + 1;
+        if (!clients[ap]) clients[ap] = [];
+        clients[ap].push({ mac: mac, power: p[3].trim() });
+      }
+    }
+  });
+  aps.sort(function (a, b) { return (parseInt(b.power, 10) || -999) - (parseInt(a.power, 10) || -999); });
+  return { aps: aps, stations: stations, clients: clients };
+}
+
+function renderClients() {
+  var el = document.getElementById('clientList');
+  var sel = document.getElementById('selDeauthTarget');
+  var prev = sel.value;
+  var html = '<option value="ALL">Todo el AP (broadcast)</option>';
+  if (!target) { el.innerHTML = '<div class="hint">Sin clientes a la vista.</div>'; sel.innerHTML = html; return; }
+  var list = (lastData.clients[target.bssid] || []);
+  if (!list.length) {
+    el.innerHTML = '<div class="hint">Sin clientes a la vista por ahora (sigue escaneando).</div>';
+  } else {
+    el.innerHTML = '';
+    list.forEach(function (c) {
+      var d = document.createElement('div');
+      d.className = 'client';
+      d.textContent = c.mac + (c.power && c.power !== '-1' ? '  ·  ' + c.power + ' dBm' : '');
+      d.addEventListener('click', function () {
+        sel.value = c.mac;
+        Array.prototype.forEach.call(el.querySelectorAll('.client'), function (x) { x.className = 'client'; });
+        d.className = 'client sel';
+      });
+      el.appendChild(d);
+      html += '<option value="' + c.mac + '">Cliente ' + c.mac + '</option>';
+    });
+  }
+  sel.innerHTML = html;
+  if (prev && prev !== 'ALL') {
+    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === prev) { sel.value = prev; break; }
+  }
+}
+
+async function refreshTable() {
+  if (!scanning) return;
+  var csv = await sh('scan_csv.sh');
+  var data = parseAirodump(csv);
+  lastData = data;
+  var el = document.getElementById('scanTable');
+  if (!data.aps.length) { el.innerHTML = '<div class="hint">Escaneando… aún sin redes.</div>'; return; }
+  var html = '<table><tr><th>ESSID / BSSID</th><th>CH</th><th>Señal</th><th>Seg.</th><th>Cli.</th></tr>';
+  data.aps.forEach(function (ap) {
+    var col = secColor(ap.privacy);
+    var sel = target && target.bssid === ap.bssid;
+    var pw = ap.power === '-1' ? '—' : ap.power + ' dBm';
+    html += '<tr class="ap' + (sel ? ' selected' : '') + '" style="border-left:4px solid ' + col + '" data-bssid="' + ap.bssid + '" data-essid="' + esc(ap.essid) + '" data-ch="' + ap.channel + '">' +
+      '<td><div class="essid">' + esc(ap.essid) + '</div><div class="bssid">' + ap.bssid + '</div></td>' +
+      '<td>' + ap.channel + '</td><td>' + pw + '</td>' +
+      '<td><span class="sec" style="color:' + (sel ? '#000' : col) + '"><i style="background:' + col + '"></i>' + esc(ap.privacy) + '</span></td>' +
+      '<td>' + (data.stations[ap.bssid] || 0) + '</td></tr>';
+  });
+  html += '</table>';
+  el.innerHTML = html;
+  Array.prototype.forEach.call(el.querySelectorAll('tr.ap'), function (tr) {
+    tr.addEventListener('click', function () {
+      target = { bssid: tr.getAttribute('data-bssid'), essid: tr.getAttribute('data-essid'), channel: tr.getAttribute('data-ch') };
+      document.getElementById('targetInfo').innerHTML = 'ESSID: <b>' + esc(target.essid) + '</b>  ·  BSSID: ' + target.bssid + '  ·  Canal ' + target.channel;
+      setHsBadge('unknown');
+      renderClients();
+      refreshTableSel(tr.getAttribute('data-bssid'));
+      toast('Objetivo: ' + target.essid);
+    });
+  });
+  renderClients();
+}
+function refreshTableSel(bssid) {
+  Array.prototype.forEach.call(document.querySelectorAll('#scanTable tr.ap'), function (x) {
+    var on = x.getAttribute('data-bssid') === bssid;
+    x.className = 'ap' + (on ? ' selected' : '');
+    var s = x.querySelector('.sec');
+    if (s) s.style.color = on ? '#000' : s.getAttribute('data-col') || s.style.color;
+  });
+}
+
+async function refreshCaps() {
+  var out = await sh('caps_list.sh');
+  var el = document.getElementById('capList');
+  var lines = (out || '').split('\n').filter(function (l) { return l.indexOf('|') > 0; });
+  if (!lines.length) { el.innerHTML = '<div class="hint">Todavía no hay capturas.</div>'; return; }
+  el.innerHTML = '';
+  lines.forEach(function (l) {
+    var parts = l.split('|');
+    var nm = parts[0], sz = parts[1];
+    var div = document.createElement('div');
+    div.className = 'file';
+    var conv = '';
+    if (/\.cap$/.test(nm)) conv = '<button data-conv="' + nm + '">A pcapng</button>';
+    div.innerHTML = '<div class="nm">' + nm + '<br><span style="color:#a3a3a3">' + fmtSize(sz) + '</span></div>' + conv;
+    el.appendChild(div);
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('button[data-conv]'), function (b) {
+    b.addEventListener('click', async function () {
+      b.disabled = true;
+      var kv = parseKV(await sh('convert.sh', b.getAttribute('data-conv')));
+      toast(kv.result === 'ok' ? 'Convertido: ' + kv.out + ' (' + (kv.detail || '') + ')' : 'Error: ' + (kv.msg || ''));
+      b.disabled = false;
+      refreshCaps();
+    });
+  });
+}
+async function refreshConsole() {
+  var out = await sh('console.sh');
+  var pre = document.getElementById('consolePre');
+  if (out) { pre.textContent = out; pre.scrollTop = pre.scrollHeight; }
+}
+async function checkHandshake(manual) {
+  var kv = parseKV(await sh('handshake.sh'));
+  if (kv.hs) setHsBadge(kv.hs);
+  if (manual) toast(kv.hs === 'yes' ? '¡Handshake capturado!' : 'Todavía sin handshake.');
+}
+
+function wire(id, fn) { document.getElementById(id).addEventListener('click', async function () { var b = this; b.disabled = true; try { await fn(); } catch (e) {} b.disabled = false; }); }
+
+wire('btnMonOn', async function () { var kv = parseKV(await sh('monitor_on.sh')); toast(kv.result === 'ok' ? 'Modo monitor activado' : (kv.msg || 'Error')); refreshStatus(); });
+wire('btnMonOff', async function () { await sh('monitor_off.sh'); toast('Monitor desactivado'); refreshStatus(); });
+wire('btnChannel', async function () { var ch = document.getElementById('selChannel').value; var kv = parseKV(await sh('set_channel.sh', ch)); toast(kv.result === 'ok' ? 'Canal fijado: ' + ch : (kv.msg || 'Error')); refreshStatus(); });
+wire('btnScan', async function () { var band = document.getElementById('selBand').value; var kv = parseKV(await sh('scan_start.sh', band)); toast(kv.result === 'ok' ? 'Escaneo iniciado (todos los canales)' : (kv.msg || 'Error')); await refreshStatus(); refreshTable(); refreshConsole(); });
+wire('btnScanStop', async function () { await sh('scan_stop.sh'); toast('Escaneo detenido'); refreshStatus(); refreshConsole(); });
+wire('btnCap', async function () {
+  if (!target) { toast('Primero toca una red en la tabla.'); return; }
+  var kv = parseKV(await sh('cap_start.sh', target.bssid + ' ' + target.channel));
+  toast(kv.result === 'ok' ? 'Capturando ' + target.essid + '…' : (kv.msg || 'Error'));
+  setHsBadge('no');
+  refreshStatus();
+});
+wire('btnCapStop', async function () { await sh('cap_stop.sh'); toast('Captura detenida'); await checkHandshake(false); refreshStatus(); refreshCaps(); refreshConsole(); });
+wire('btnHs', async function () { await checkHandshake(true); });
+wire('btnDeauth', async function () {
+  if (!target) { toast('Primero elige un objetivo.'); return; }
+  var dest = document.getElementById('selDeauthTarget').value || 'ALL';
+  var count = document.getElementById('inpDeauthCount').value || '20';
+  toast('Enviando ' + count + ' paquetes deauth…');
+  var kv = parseKV(await sh('deauth.sh', target.bssid + ' ' + dest + ' ' + count + ' ' + target.channel));
+  toast(kv.result === 'ok' ? 'Deauth enviado (' + (kv.sent || count) + ' paquetes). Espera la reconexión y comprueba el handshake.' : (kv.msg || 'Error'));
+  refreshConsole();
+});
+wire('btnCaps', refreshCaps);
+
+refreshStatus(); refreshCaps(); refreshConsole();
+setInterval(refreshStatus, 4000);
+setInterval(refreshTable, 3000);
+setInterval(refreshConsole, 2500);
+setInterval(function () { if (capturing) checkHandshake(false); }, 12000);
+</script>
+<div class="hint" style="text-align:center;opacity:.55;padding:10px 0 4px">Panel Alfa v1.5</div>
+</body>
+</html>

@@ -25,10 +25,10 @@ ports are possible.
 Every driver set below was compiled by me against that phone's own stock
 kernel — a set loads only on its exact build:
 
-| # | Device | Firmware build | Kernel | Driver stack | Status |
-|---|---|---|---|---|---|
-| 1 | Samsung Galaxy S25 Ultra (SM-S938B) | S938BXXUDDZJB (Android 17) | 6.6.127-android15-8 | mt76 — MT7612U (Alfa AWUS036ACM) | ✅ Working — verified with the real adapter, monitor mode + capture |
-| 2 | TECNO Spark 20 Pro (KJ6) | KJ6-H897IL-U-OPPJ-PJ-250915V264 (Android 13) | 5.10.226-android12-9-00047-g4968e29b7f92-ab12786767 | ath9k_htc — AR9271 (TP-Link TL-WN422G / TL-WN722N) | ⚠️ Modules load — real-antenna test still pending |
+| # | Device | Firmware build | Kernel | Driver stack | Status | Releases |
+|---|---|---|---|---|---|---|
+| 1 | Samsung Galaxy S25 Ultra (SM-S938B) | S938BXXUDDZJB (Android 17) | 6.6.127-android15-8 | mt76 — MT7612U (Alfa AWUS036ACM) | ✅ Working — verified with the real adapter, monitor mode + capture | [Alfa MT76 1.6](https://github.com/N3kkoD4rk/KernelWifi/releases/tag/termux-tools-v1.1) · [Termux Tools 1.0](https://github.com/N3kkoD4rk/KernelWifi/releases/tag/termux-tools-v1.0) · [MT76 Android 1.5](https://github.com/N3kkoD4rk/KernelWifi/releases/tag/v1.5) |
+| 2 | TECNO Spark 20 Pro (KJ6) | KJ6-H897IL-U-OPPJ-PJ-250915V264 (Android 13) | 5.10.226-android12-9-00047-g4968e29b7f92-ab12786767 | ath9k_htc — AR9271 (TP-Link TL-WN422G / TL-WN722N) | ⚠️ Modules load — real-antenna test still pending | [ath9k_htc 1.3](https://github.com/N3kkoD4rk/KernelWifi/releases/tag/tecno-kj6-v1.3) |
 
 The drivers are the mainline Linux **mt76** stack, compiled as external
 kernel modules (`.ko`) matched exactly to the phone's stock kernel, and

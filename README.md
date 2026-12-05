@@ -15,7 +15,8 @@ Turn a USB Wi-Fi adapter into a full monitor-mode capture device on a
 rooted Android phone — **no custom kernel, no ROM change**. Currently
 supported: adapters on the MediaTek **MT7612U** chipset (reference adapter:
 **Alfa AWUS036ACM**), with more chipsets planned — the packaging method is
-chipset-agnostic.
+chipset-agnostic. A second device, the **Tecno KJ6** with the Atheros
+**AR9271**, is ported below.
 
 The drivers are the mainline Linux **mt76** stack, compiled as external
 kernel modules (`.ko`) matched exactly to the phone's stock kernel, and
@@ -169,6 +170,29 @@ build, picking the right compiler, generating `Module.symvers`, the
 vermagic acid test: **[docs/03-build-drivers.md](docs/03-build-drivers.md)**.
 
 ---
+
+## 📱 Tecno KJ6 (Spark 20 Pro) — ath9k_htc port
+
+Second device ported: the **TECNO Spark 20 Pro (KJ6)**, MediaTek MT6789,
+stock Android 13 — build `KJ6-H897IL-U-OPPJ-PJ-250915V264`, kernel
+`5.10.226-android12-9-00047-g4968e29b7f92-ab12786767`.
+
+For the USB **Atheros AR9271** (`0cf3:1006` — e.g. TP-Link TL-WN422G /
+TL-WN722N) I built the mainline **ath9k_htc** stack as modules (`ath`,
+`ath9k_hw`, `ath9k_common`, `ath9k_htc`). This phone loads its own
+Transsion-built cfg80211/mac80211 from the vendor_boot ramdisk at boot, with
+different symbol CRCs than a Google-tree build — so the ath chain is
+compiled against the phone's own stack, and all four modules load cleanly
+on the stock kernel:
+
+![ath9k_htc modules loaded on the Tecno KJ6](docs/images/kj6-ath9k-loaded.jpg)
+
+> [!WARNING]
+> **Not yet tested with a real antenna.** The drivers load (photo above),
+> but the tester did not have a direct OTG adapter — connected through a
+> USB hub the phone never enumerated the adapter, so monitor mode and
+> capture are still **unverified** on this device. The release asset is a
+> Magisk module: install, reboot, then run `kwifi.sh start`.
 
 ## ✅ Proof it works
 

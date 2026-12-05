@@ -210,7 +210,7 @@ on the stock kernel:
 > but the tester did not have a direct OTG adapter — connected through a
 > USB hub the phone never enumerated the adapter, so monitor mode and
 > capture are still **unverified** on this device. The release asset is a
-> Magisk module: install, reboot, then run `kwifi.sh start`.
+> Magisk module: install, reboot, then run `kwifi.sh start`. Full porting story — every problem and its fix: [guide 06](docs/06-tecno-kj6-port.md).
 
 ## ✅ Proof it works
 

@@ -16,7 +16,7 @@ rooted Android phone — **no custom kernel, no ROM change**. Two devices
 are supported today: the **Samsung Galaxy S25 Ultra** with MediaTek
 **MT7612U** adapters (reference adapter: **Alfa AWUS036ACM**), and the
 **TECNO Spark 20 Pro (KJ6)** with Atheros **AR9271** adapters. The exact
-firmware builds are in the table under Path A — a driver set loads only
+firmware builds are in the table below — a driver set loads only
 on its own row's kernel. The packaging method is chipset-agnostic, so more
 ports are possible.
 

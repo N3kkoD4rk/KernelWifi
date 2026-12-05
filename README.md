@@ -7,7 +7,7 @@ injection, plus aircrack-ng, on the stock kernel.**
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20KernelSU-green)
-![Kernel](https://img.shields.io/badge/reference%20build-6.6.127--android15--8-lightgrey)
+![Builds](https://img.shields.io/badge/compiled%20builds-2%20devices-lightgrey)
 
 </div>
 
@@ -19,6 +19,16 @@ are supported today: the **Samsung Galaxy S25 Ultra** with MediaTek
 firmware builds are in the table under Path A — a driver set loads only
 on its own row's kernel. The packaging method is chipset-agnostic, so more
 ports are possible.
+
+## 🛠 Kernels compiled by me
+
+Every driver set below was compiled by me against that phone's own stock
+kernel — a set loads only on its exact build:
+
+| # | Device | Firmware build | Kernel | Driver stack | Status |
+|---|---|---|---|---|---|
+| 1 | Samsung Galaxy S25 Ultra (SM-S938B) | S938BXXUDDZJB (Android 17) | 6.6.127-android15-8 | mt76 — MT7612U (Alfa AWUS036ACM) | ✅ Working — verified with the real adapter, monitor mode + capture |
+| 2 | TECNO Spark 20 Pro (KJ6) | KJ6-H897IL-U-OPPJ-PJ-250915V264 (Android 13) | 5.10.226-android12-9-00047-g4968e29b7f92-ab12786767 | ath9k_htc — AR9271 (TP-Link TL-WN422G / TL-WN722N) | ⚠️ Modules load — real-antenna test still pending |
 
 The drivers are the mainline Linux **mt76** stack, compiled as external
 kernel modules (`.ko`) matched exactly to the phone's stock kernel, and
@@ -41,6 +51,7 @@ bundles `iw` + the **aircrack-ng** suite.
 
 ## 📑 Contents
 
+- [Kernels compiled by me](#-kernels-compiled-by-me)
 - [Guides — the guided path](#-guides--the-guided-path)
 - [How it works](#-how-it-works)
 - [Path A — your kernel matches: just install](#-path-a--your-kernel-matches-just-install)
@@ -114,13 +125,10 @@ MT7612U USB adapter and a USB-C OTG cable.
 
 ## 📦 Path A — your kernel matches: just install
 
-Ready-made drivers exist for exactly these two devices — and only for
-these exact builds:
-
-| Device | Firmware build | Kernel | USB adapter | Get it | Status |
-|---|---|---|---|---|---|
-| Samsung Galaxy S25 Ultra (**SM-S938B**) | **S938BXXUDDZJB** (Android 17) | 6.6.127-android15-8 | MT7612U (Alfa AWUS036ACM) | Module in this repo + Releases | ✅ Verified with a real adapter (monitor mode + capture) |
-| TECNO Spark 20 Pro (**KJ6**) | **KJ6-H897IL-U-OPPJ-PJ-250915V264** (Android 13) | 5.10.226-android12-9-00047-g4968e29b7f92-ab12786767 | AR9271 (TP-Link TL-WN422G / TL-WN722N) | Release `tecno-kj6-v1.3` (Magisk module) | ⚠️ Drivers load — antenna test pending (see below) |
+Ready-made drivers exist for exactly the two devices in the **Kernels
+compiled by me** table at the top — and only for those exact builds. The
+Samsung set ships as the module in this repo; the Tecno set ships as the
+Magisk module on its own release.
 
 > Root: the Samsung runs a **temporary KernelSU root** (started per boot)
 > and the Tecno runs **Magisk** — nothing in this project requires a

